@@ -1,0 +1,34 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Datasets, results, and generated logs
+data/
+results/
+runs/
+logs/
+*.log
+*.mp4
+*.avi
+*.mkv
+
+# Model weights, ONNX blueprints, and compiled TensorRT engines
+*.engine
+weights/*.pt
+weights/*.pth
+weights/*.onnx
+weights/*.engine
+
+# IDE and OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
