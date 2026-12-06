@@ -213,11 +213,11 @@ Conducted a 12-phase optimization study across RTX 3090 (incl. `batch=10` Orin N
 | `weights/` | Weight & ONNX blueprint manifest (binaries excluded; see [`weights/README.md`](weights/README.md)) |
 | `reports/` | Complete project history, methodology & audit ([`FINAL_PROJECT_SUMMARY.md`](reports/FINAL_PROJECT_SUMMARY.md)) |
 
-### Known Limitations & Unchecked Areas
+### Known Limitations & Next Steps
 
-| Area | Current Limitation |
-| :---: | :---: |
-| **Generalization** | Evaluated on single lab room, primary actor, and primary knife; unseen environments, actors, and weapons are untested |
-| **Knife-in-Hand Normal FA** | `1.07–1.56 FA/min` emitted by Stage 2b when a real knife is visibly held and moving during normal gestures |
-| **Edge Integration** | CUDA Graph speedups were measured via `trtexec` / standalone runner (`src/` still calls Ultralytics `AutoBackend`); live E2E on RTX 3050 / AGX Orin and physical Orin Nano hardware were not timed |
-| **Historical Stability** | One unresolved fail-fast native crash (`0xC0000409`) occurred in 1 of 12 earlier `sim3` runs (0/8 live runs; non-reproducible in 3 reruns) |
+| Area | Current Limitation | Planned Next Step |
+| :---: | :--- | :--- |
+| **Generalization (Actors, Rooms, Weapons)** | Evaluated on a single lab room, primary actor, and primary knife; unseen environments, actors, and weapon types are untested | Collect multi-room, multi-actor, and multi-weapon test clips (plus hard negatives) to quantify domain shift and guide fine-tuning / per-site calibration |
+| **Knife-in-Hand Normal FA** | `1.07–1.56 FA/min` emitted by Stage 2b when a real knife is visibly held and moving during normal gestures | Mine hard-negative knife-handling clips and add multi-window temporal confirmation |
+| **Edge Runtime & Security Port** | CUDA Graph speedups were measured via `trtexec` / standalone runner (`src/` still calls Ultralytics `AutoBackend`); live E2E on AGX Orin / physical Orin Nano and production security hardening (RTSP failover, watchdog, TLS alerting) are not yet implemented | Wire native TensorRT + CUDA Graph directly into `src/`, benchmark full E2E on Jetson hardware, and package as a hardened edge service (Docker/systemd watchdog, RTSP auto-reconnect, encrypted alerts) |
+| **Historical Stability** | One unresolved fail-fast native crash (`0xC0000409`) occurred in 1 of 12 earlier `sim3` runs (0/8 live runs; non-reproducible in 3 reruns) | Run multi-hour soak tests under the native TensorRT runtime with crash-dump capture |
