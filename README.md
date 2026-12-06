@@ -5,7 +5,7 @@
 [![YOLO26](https://img.shields.io/badge/YOLO-26n%20Distilled-green.svg)](https://docs.ultralytics.com/)
 [![TensorRT FP16](https://img.shields.io/badge/TensorRT-FP16%20384x640-76B900.svg)](https://developer.nvidia.com/tensorrt)
 [![ONNX](https://img.shields.io/badge/ONNX-Opset%2017-005CED.svg)](https://onnx.ai/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)](LICENSE)
 
 A real-time, three-stage computer-vision pipeline (designed for edge GPU deployment) that detects violent assaults from live video streams (validated on bladed-weapon threats) using **YOLO26x-distilled YOLO26n** weapon & pose models, **per-track spatiotemporal weapon plausibility gating**, and a **3-model `PoseConv3D + ST-GCN` action ensemble (`relabel_v1`)** running in **TensorRT FP16 (`384×640`)**.
 
@@ -221,3 +221,10 @@ Conducted a 12-phase optimization study across RTX 3090 (incl. `batch=10` Orin N
 | **Knife-in-Hand Normal FA** | `1.07–1.56 FA/min` emitted by Stage 2b when a real knife is visibly held and moving during normal gestures | Mine hard-negative knife-handling clips and add multi-window temporal confirmation |
 | **Edge Runtime & Security Port** | CUDA Graph speedups were measured via `trtexec` / standalone runner (`src/` still calls Ultralytics `AutoBackend`); live E2E on AGX Orin / physical Orin Nano and production security hardening (RTSP failover, watchdog, TLS alerting) are not yet implemented | Wire native TensorRT + CUDA Graph directly into `src/`, benchmark full E2E on Jetson hardware, and package as a hardened edge service (Docker/systemd watchdog, RTSP auto-reconnect, encrypted alerts) |
 | **Historical Stability** | One unresolved fail-fast native crash (`0xC0000409`) occurred in 1 of 12 earlier `sim3` runs (0/8 live runs; non-reproducible in 3 reruns) | Run multi-hour soak tests under the native TensorRT runtime with crash-dump capture |
+
+---
+
+### Publication Status & License
+
+- **Preprint in Preparation:** A full technical paper documenting the architecture, ablations, negative results, and 34-model Ampere edge compression benchmark is currently being prepared for preprint release (arXiv / IEEE TechRxiv). Citation details will be posted here once live.
+- **License:** Copyright © 2026 Doan Phu Nguyen — **All Rights Reserved (Evaluation and Review Only)** while the manuscript is in preparation. Viewing and evaluating this repository for hiring or academic review is welcome; redistribution or reuse in other projects or publications requires written permission (see [`LICENSE`](LICENSE)).
