@@ -1,6 +1,6 @@
 # Knife-Attack Detection on Edge GPUs: Final Project Summary (Jan to Dec 25, 2026)
 
-This final summary covers the entire project from **January 2026 to December 25, 2026**, built from the **28 engineering/experimental `.md` reports** in `reports/` (plus 4 supporting literature/citation reference documents indexed separately in Section 10) and the Jan–Sep archived reports distilled in `reports/PROJECT_SUMMARY_FOR_ADVISOR.md`. `PROJECT_SUMMARY_FOR_ADVISOR.md` is preserved as the Nov 13 milestone snapshot.
+This final summary covers the entire project from **January 2026 to December 25, 2026**, built from the **28 engineering/experimental `.md` reports** in `reports/` (plus 6 supporting literature/citation reference documents indexed separately in Section 10, including 2 archived Sep 16 surveys) and the Jan–Sep archived reports distilled in `reports/PROJECT_SUMMARY_FOR_ADVISOR.md`. `PROJECT_SUMMARY_FOR_ADVISOR.md` is preserved as the Nov 13 milestone snapshot.
 
 **Goal:** raise an alarm when a person attacks with a knife, in real time, on an edge GPU.
 
@@ -290,7 +290,7 @@ Root: `d:\Intern AI Project\hierarchical-threat-detection-edge-ai\data\`
 
 ---
 
-## 10. Complete Reference Index (28 Engineering Reports + 4 Reference Lit Reviews)
+## 10. Complete Reference Index (28 Engineering Reports + 6 Reference Lit Reviews)
 
 All paths below are under `reports/` unless noted.
 
@@ -330,7 +330,9 @@ All paths below are under `reports/` unless noted.
 
 | Date (2026) | File | Type / Scope |
 |---|---|---|
-| Nov 13–14 | `Edge Knife Detection Literature Review.md` | Literature review: BCE/STAL, `phone` class, WeDePE, CrossKD |
-| Nov 27–30 | `Ampere Edge YOLO Compression Methods.md` | Literature review: Ampere INT8 QAD, DepGraph pruning, `YOLO26n` compression |
-| Dec 6 | `Edge Assault Detection Literature Review.md` | Literature review: 23 papers across skeleton violence, `B=1` Ampere TRT/CUDA Graphs, label auditing, CCTV weapon confusers |
-| Dec 6 | `Primary-Source Bibliographic Verification.md` | Citation audit: primary-source metadata & BibTeX check of 11 core references |
+| Sep 16 | `D:\Intern AI Project\HTD_Archive_Reports_and_Experiments\reports\Modern OOD Action Recognition Models.md` | Literature review (archived): Stage 2 backbones (ST-GCN, CTR-GCN, PoseConv3D, SkateFormer) & OOD gates (Cosine k-NN, ViM, RMD, ASH/ReAct) |
+| Sep 16 | `D:\Intern AI Project\HTD_Archive_Reports_and_Experiments\reports\Stage1_SOTA_Architectures_2026.md` *(brief: `STAGE1_DEEP_RESEARCH_PROMPT.md`)* | Literature review (archived): Stage 1 foundation-model alternatives to suppress bare-hand/seam FPs (Sa2VA-Qwen2.5-VL-7B + SAM-2, Grounding DINO 1.5, DINOv2 HOI, Depth Anything V2) |
+| Nov 13–14 | `reports/Edge Knife Detection Literature Review.md` | Literature review: BCE/STAL, `phone` class, WeDePE, CrossKD |
+| Nov 27–30 | `reports/Ampere Edge YOLO Compression Methods.md` | Literature review: Ampere INT8 QAD, DepGraph pruning, `YOLO26n` compression |
+| Dec 6 | `reports/Edge Assault Detection Literature Review.md` | Literature review: 23 papers across skeleton violence, `B=1` Ampere TRT/CUDA Graphs, label auditing, CCTV weapon confusers |
+| Dec 6 | `reports/Primary-Source Bibliographic Verification.md` | Citation audit: primary-source metadata & BibTeX check of 11 core references |
