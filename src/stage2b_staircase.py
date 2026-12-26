@@ -620,7 +620,7 @@ class Stage2bStaircaseEngine:
                 "tier1_prob": p1,
                 "tier2_prob": p2,
                 "tier3_prob": p3,
-                "heatmap_reused": bool(item2["requires_heatmap"] and item3["requires_heatmap"]),
+                "heatmap_reused": (sum(int(bool(it["requires_heatmap"])) for it in (item1, item2, item3)) >= 2),
                 "total_cascade_ms": (time.perf_counter() - t0) * 1000.0,
                 "step_latencies": latencies,
             }
@@ -715,7 +715,7 @@ class Stage2bStaircaseEngine:
             "tier1_prob": p1,
             "tier2_prob": p2,
             "tier3_prob": p3,
-            "heatmap_reused": bool(item2["requires_heatmap"] and item3["requires_heatmap"]),
+            "heatmap_reused": (sum(int(bool(it["requires_heatmap"])) for it in (item1, item2, item3)) >= 2),
             "total_cascade_ms": (time.perf_counter() - t0) * 1000.0,
             "step_latencies": latencies,
         }
@@ -732,7 +732,7 @@ class Stage2bStaircaseEngine:
         item2 = self.models[self.tier2_key]
         item3 = self.models[self.tier3_key]
 
-        if self.blend and self.story_cbn is not None and item1.get("score_mode") == "story_cbn":
+        if self.blend and (self.ema_alpha < 0.9999 or (self.story_cbn is not None and item1.get("score_mode") == "story_cbn")):
             self.reset_temporal_state()
             p1_max = p2_max = p3_max = 0.0
             for i in range(coords_batch.shape[0]):
@@ -750,7 +750,7 @@ class Stage2bStaircaseEngine:
                 "p2_max": p2_max,
                 "p3_max": p3_max,
                 "decision_reason": f"Tier 3 Story-CBN Verdict (p3_max={p3_max:.4f} {'ge' if verdict else 'lt'} tau={self.tau3:.2f})",
-                "heatmap_reused": bool(item2["requires_heatmap"] and item3["requires_heatmap"]),
+                "heatmap_reused": (sum(int(bool(it["requires_heatmap"])) for it in (item1, item2, item3)) >= 2),
                 "total_video_ms": (time.perf_counter() - t0) * 1000.0,
                 "step_latencies": latencies,
             }
@@ -857,7 +857,7 @@ class Stage2bStaircaseEngine:
             "p2_max": p2_max,
             "p3_max": p3_max,
             "decision_reason": f"Tier 3 Verdict (p3_max={p3_max:.4f} {'ge' if verdict else 'lt'} tau={self.tau3:.2f})",
-            "heatmap_reused": bool(item2["requires_heatmap"] and item3["requires_heatmap"]),
+            "heatmap_reused": (sum(int(bool(it["requires_heatmap"])) for it in (item1, item2, item3)) >= 2),
             "total_video_ms": (time.perf_counter() - t0) * 1000.0,
             "step_latencies": latencies
         }

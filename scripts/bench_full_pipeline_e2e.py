@@ -254,8 +254,16 @@ def replay_video_e2e(
             _, graph_tensor = stage2a.preprocess_sliding_window(raw_seq)
 
             if hand_verdict in ("far", "no_person"):
-                # Counterfactual diagnostic only; pipeline drops this clip before Stage 2b
+                # Counterfactual diagnostic only; preserve causal Stage 2b temporal state
+                _saved_ema = getattr(stage2b, "_ema_margin", None)
+                _saved_prev = getattr(stage2b, "_prev_s25", None)
+                if _saved_prev is not None:
+                    _saved_prev = _saved_prev.copy()
                 cf_res = stage2b.evaluate_clip(graph_tensor)
+                if hasattr(stage2b, "_ema_margin"):
+                    stage2b._ema_margin = _saved_ema
+                if hasattr(stage2b, "_prev_s25"):
+                    stage2b._prev_s25 = _saved_prev
                 clips.append({
                     "w_start": w_start,
                     "w_end": w_end,
