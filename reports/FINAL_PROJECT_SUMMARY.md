@@ -268,6 +268,13 @@ From `MODIFICATION_REPORT_GD2_STORY_CONTEXT.md` — shifting GD2 from passive sc
 | **Promoted `26n_story_v2 (0.20)` + `gd2_story_v2` (`S6`)** | 137 / 137 / 135 | **30 (-17%)** (10 ep) | **41 / 40 (+2!)** (14c, 3ep) | **178/184 (96.74%), 44c (-10%)** | **10/10 (`s1=17, 2a=0`) / `0 FA`** |
 | **1.70M Alt `hc_story_v2_2ep (0.20)` + `gd2_story_v2`** | 137 / 137 / 135 | **30 (-17%)** (10 ep) | **41 / 40 (+2!)** (14c, 3ep) | **178/184 (96.74%), 44c (-10%)** | **10/10 (`s1=11!, 2a=0`) / `0 FA`** |
 
+### 8.5 Retroactive Data-Parity, Code-Integrity & Reference Audit (Dec 26)
+From `MODIFICATION_REPORT_PAPER_DATA_AUDIT.md` — full retroactive verification of `paper/main.tex`, `paper/references.bib`, `scripts/`, `src/`, `results/`, and `data/`:
+- **Zero-leakage & raw-data verification:** Confirmed zero test leakage across all Stage 1/2 training, GD2 scoring (`4,395` S1 + `8,272` S2 100% train-only), 5-fold OOF Ridge/MLP, normal-only RMD, z-norm, `normal_q99`, INT8 calibration, and within-family seeds (`S6 s3`, `S7 s1`), plus exact match on all 34 Orin / 31 RTX 3050 engines, Stage 2b 3-seed Story-CBN matrix, and 24-take `e2e_fixed_*` E2E counts. Documented transparently that cross-family promotion (`S6` over `S7` despite `S7` leading `cal` F1 `0.773` vs `0.758`, `story_v2_ep1`) used held-out test/E2E trade-offs, and that `story_v2` vs `story_v3` also varied 6 other settings (`lr`/schedule/KD-gating/EMA).
+- **4 code bugs fixed:** (i) `scripts/bench_stage1_story_all.py` had omitted `test_label_fix.json` (`+113` boxes) and `'d'`/`'x'` filtering (`-52` boxes), evaluating on `1,376` raw boxes instead of cleaned `1,437`; (ii) `scripts/stage1_wiseft_story_sweep.py` checked `startswith("2025_")` instead of `"2025-09-27"`; (iii) `scripts/bench_full_pipeline_e2e.py` counterfactual hand-gate-drop calls mutated live `_ema_margin`/`_prev_s25` (`0` drops on `test14`/`test31`/`test_confuser`, unaffected); (iv) `src/stage2b_staircase.py` `evaluate_video()` skipped EMA for `gd2_v2` and `heatmap_reused` checked `item2 & item3` instead of `>= 2` heatmap tiers.
+- **Unified cleaned 1,437-knife `LabGT` re-benchmark (`results/gd2_distill/stage1_story_bench_lab1437_audit.json`, `925` clear / `209` blur / `294` hidden / `9` unsure):** `kdgtclean_26s` **90.35%** (`@0.20` 89.98%); `baseline_26n` **85.84%** (`@0.20` 85.15%); `26n_gd2_sharp_noaux` **88.61%** (`@0.20` 88.31%); **`story_v2_ep1` (promoted)** **88.43% [93.5 / 74.6 / 84.4%]** (`@0.20` **87.99% [92.0 / 65.6 / 77.6%]**); **`hc_story_v2_2ep` (1.70M)** **87.62% [92.1 / 67.9 / 79.6%]** (`@0.20` 86.79%).
+- **Paper & bibliography audit (`52 -> 53` entries, 0 fabricated, 35/35 links resolvable, 48/52 full texts / 128 claims checked):** Fixed `042_put_down` `v2` drop count (`5` vs `10` in `v1`), `test31` `41` vs `42` nested-row explanation, `max|dp| <= 0.00066`, 7 IEEE DOIs/page ranges, NVIDIA Q/DQ split (`nvidia2026trtquant`), and 11 Related Work claim attributions; recompiled `paper/main.pdf` (16 pages, 0 overfull hboxes).
+
 ---
 
 ## 9. Datasets (Disk-Verified Inventory, 2026-12-04)
@@ -291,7 +298,7 @@ Root: `d:\Intern AI Project\hierarchical-threat-detection-edge-ai\data\`
 
 ---
 
-## 10. Complete Reference Index (28 Engineering Reports + 6 Reference Lit Reviews)
+## 10. Complete Reference Index (29 Engineering Reports + 6 Reference Lit Reviews)
 
 All paths below are under `reports/` unless noted.
 
@@ -326,7 +333,7 @@ All paths below are under `reports/` unless noted.
 | Dec 4–11 | `MODIFICATION_REPORT_E2E_PIPELINE_BENCHMARK.md` | Full 24-take raw-video TensorRT E2E (`v1`, `v2` gate, & Dec 11 CUDA Graph parity/speedup) | 6, 8.1 |
 | Dec 21–22 | `MODIFICATION_REPORT_GD2_DISTILLATION.md` | GD2 multi-metric auditing (16 S1 / 10 S2), 21 S2b ablations, `gd2_v1` / `gd2_v2`, 20 S1 GD2/WiSE-FT models & E2E | 8.3 |
 | Dec 25 | `MODIFICATION_REPORT_GD2_STORY_CONTEXT.md` | Story-Context GD2: Stage 1 scale-routed P3/P4 story heads + WiSE-FT (`stage1_26n_story_v2_nogrip`, `hc_story_v2_2ep`), Stage 2b Story-Structured Triplet + 25-concept Temporal Story-CBN (`gd2_story_v2`, `gd2_story_v1`, 30 3-seed ensembles), PT/TRT parity, `bench_full_pipeline_e2e.py` `blend=False` bug fix & corrected 24-take TRT E2E | 1, 8.4, 10 |
-| Dec 26 | `MODIFICATION_REPORT_PAPER_DATA_AUDIT.md` | Retroactive raw-result parity, script/leakage bug audit (4 fixes), unified cleaned 1,437-knife `LabGT` re-benchmark (9 engines), and 52->53 reference / 35-link / 128-claim audit | 1, 10 |
+| Dec 26 | `MODIFICATION_REPORT_PAPER_DATA_AUDIT.md` | Retroactive raw-result parity, script/leakage bug audit (4 fixes), unified cleaned 1,437-knife `LabGT` re-benchmark (9 engines), and 52->53 reference / 35-link / 128-claim audit | 1, 8.5, 10 |
 
 ### Reference Literature Reviews & Citation Audits (Supporting Reading — Not Project Work)
 
