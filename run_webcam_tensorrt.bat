@@ -9,9 +9,9 @@ echo   MODE: NATIVE NVIDIA TENSORRT 11.3 (HIGH-PERFORMANCE INFERENCE)
 echo ===============================================================================
 echo.
 echo [INFO] Pipeline Stack:
-echo        - Stage 1: Distilled YOLO26n FP16 (stage1_yolo26n_kd26x_fp16 TensorRT Engine, Hungarian NMS-Free)
-echo        - Stage 2a: Distilled YOLO26n-Pose FP16 + ByteTrack Actor Locking (yolo26n-pose_kd26x_fp16 TensorRT Engine)
-echo        - Stage 2b: relabel_v1 3-Model Output Blend (PoseConv3D T3 + DT3 + ST-GCN TensorRT)
+echo        - Stage 1: GD2 Story-Context YOLO26n FP16 (stage1_26n_story_v2_nogrip, TRTCudaGraphRunner, conf=0.20)
+echo        - Stage 2a: Distilled YOLO26n-Pose FP16 + Direct ByteTrack (yolo26n-pose_kd26x_fp16, CUDA Graph)
+echo        - Stage 2b: gd2_story_v2 3-Model Story-Structured Ensemble + 25-Concept Temporal Story-CBN (TRT FP16)
 echo        - Buffer:  In-Memory TurboJPEG Ring Buffer (~188.5 MB RAM)
 echo.
 echo [INFO] Hardware Enforcement: Strict NVIDIA CUDA GPU Active (No CPU Fallback)
@@ -127,7 +127,7 @@ echo.
 echo [LAUNCH] Starting TensorRT Surveillance Pipeline...
 echo [NOTE]   Any missing .engine models will auto-compile from .onnx on first run.
 echo.
-"%PY_BIN%" src/inference_production_pipeline.py --source 0 --aspect 4:3 --conf 0.22 --backend tensorrt %*
+"%PY_BIN%" src/inference_production_pipeline.py --source 0 --aspect 4:3 --conf 0.20 --backend tensorrt %*
 if %ERRORLEVEL% NEQ 0 goto :RUN_FAIL
 goto :END
 

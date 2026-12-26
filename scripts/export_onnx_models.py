@@ -134,8 +134,31 @@ def export_stage2b_relabel():
         print(f"  {key}: {out} ({os.path.getsize(out) / (1024 * 1024):.2f} MB)")
 
 
+def export_stage2b_gd2(tag: str = "gd2_v1"):
+    """Exports the Stage 2b models distilled with Google Decision 2 (gd2_v1 or gd2_v2)."""
+    weights_dir = os.path.join(REPO_DIR, "weights")
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    jobs = [(f"pc3d_tier3_{tag}", f"poseconv3d_tier3_{tag}.onnx", "heatmap", (1, 17, 50, 56, 56)),
+            (f"pc3d_dt3_{tag}", f"poseconv3d_dt3_{tag}.onnx", "heatmap", (1, 17, 50, 56, 56)),
+            (f"stgcn_{tag}", f"stgcn_{tag}.onnx", "coords", (1, 2, 50, 17, 1))]
+    for key, name, input_name, shape in jobs:
+        out = os.path.join(weights_dir, name)
+        wrapper = ModelFeatureWrapper(load_model_instance(key, device)["model"]).eval()
+        torch.onnx.export(wrapper, torch.zeros(*shape, device=device), out, input_names=[input_name],
+                          output_names=["logits", "feats"], opset_version=17, dynamic_axes=None)
+        print(f"  {key}: {out} ({os.path.getsize(out) / (1024 * 1024):.2f} MB)")
+
+
 if __name__ == "__main__":
-    if "--stage2-relabel" in sys.argv:
+    if "--stage2-gd2-story-v2" in sys.argv:
+        export_stage2b_gd2("gd2_story_v2")
+    elif "--stage2-gd2-story-v1" in sys.argv:
+        export_stage2b_gd2("gd2_story_v1")
+    elif "--stage2-gd2-v2" in sys.argv:
+        export_stage2b_gd2("gd2_v2")
+    elif "--stage2-gd2" in sys.argv:
+        export_stage2b_gd2("gd2_v1")
+    elif "--stage2-relabel" in sys.argv:
         export_stage2b_relabel()
     elif "--stage2-sim" in sys.argv:
         export_stage2b_sim()

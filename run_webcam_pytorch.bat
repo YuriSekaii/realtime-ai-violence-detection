@@ -9,9 +9,9 @@ echo   MODE: BASE PYTORCH EAGER (.pt / .pth REFERENCE MODELS)
 echo ===============================================================================
 echo.
 echo [INFO] Pipeline Stack:
-echo        - Stage 1: Distilled YOLO26n FP16 (stage1_yolo26n_kd26x_fp16_best.pt, Hungarian NMS-Free)
-echo        - Stage 2a: Distilled YOLO26n-Pose FP16 + ByteTrack Actor Locking (yolo26n-pose_kd26x_fp16_best.pt)
-echo        - Stage 2b: relabel_v1 3-Model Output Blend (PoseConv3D T3 + DT3 + ST-GCN PyTorch .pth)
+echo        - Stage 1: GD2 Story-Context YOLO26n (stage1_26n_story_v2_nogrip_best.pt, conf=0.20)
+echo        - Stage 2a: Distilled YOLO26n-Pose + ByteTrack Actor Locking (yolo26n-pose_kd26x_fp16_best.pt)
+echo        - Stage 2b: gd2_story_v2 3-Model Story-Structured Ensemble + 25-Concept Temporal Story-CBN (PyTorch .pth)
 echo        - Buffer:  In-Memory TurboJPEG Ring Buffer (~188.5 MB RAM)
 echo.
 echo [INFO] Hardware Support: Universal (NVIDIA GPU if available, CPU if on laptop)
@@ -90,7 +90,7 @@ echo.
 :LAUNCH
 echo [LAUNCH] Starting PyTorch Baseline Surveillance Pipeline...
 echo.
-"%PY_BIN%" src/inference_production_pipeline.py --source 0 --aspect 4:3 --conf 0.22 --backend pytorch %*
+"%PY_BIN%" src/inference_production_pipeline.py --source 0 --aspect 4:3 --conf 0.20 --backend pytorch %*
 if %ERRORLEVEL% NEQ 0 goto :RUN_FAIL
 goto :END
 

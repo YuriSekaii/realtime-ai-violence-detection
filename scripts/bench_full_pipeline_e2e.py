@@ -23,6 +23,7 @@ if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 sys.path.insert(0, os.path.join(REPO_DIR, "scripts"))
 
+from models.ensemble_super import STAGE2_MODEL_SETS
 from src.stage1_detector import STAGE1_DEFAULT_CONF, Stage1WeaponDetector
 from src.stage2a_pose_tracker import Stage2aPoseTracker
 from src.stage2b_staircase import Stage2bStaircaseEngine
@@ -96,7 +97,8 @@ def _interpolate_missing_skeletons(
 
 def _reset_tracker_state(stage2a_tracker: Stage2aPoseTracker) -> None:
     stage2a_tracker.reset_tracking()
-    pred = getattr(stage2a_tracker.pose_model, "predictor", None)
+    pose_m = getattr(stage2a_tracker, "_pose_model", None)
+    pred = getattr(pose_m, "predictor", None) if pose_m is not None else None
     if pred is not None and getattr(pred, "trackers", None):
         for tr in pred.trackers:
             tr.reset()
@@ -132,10 +134,13 @@ def replay_video_e2e(
     fps: float = FPS,
     arm_hits: int = 3,
     max_move: float = 6.0,
+    pose_stride: int = 1,
 ) -> Dict[str, Any]:
     """Deterministically replays one raw video through the full production pipeline."""
     gate = WeaponMotionGate(min_move=0.15, max_move=max_move, arm_hits=arm_hits, static_hits=3, max_gap_s=1.5)
     _reset_tracker_state(stage2a)
+    if hasattr(stage2b, "reset_temporal_state"):
+        stage2b.reset_temporal_state()
 
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
@@ -207,6 +212,8 @@ def replay_video_e2e(
         if t >= weapon_active_until:
             if was_active:
                 _reset_tracker_state(stage2a)
+                if hasattr(stage2b, "reset_temporal_state"):
+                    stage2b.reset_temporal_state()
                 was_active = False
             frame_idx += 1
             continue
@@ -220,8 +227,9 @@ def replay_video_e2e(
 
             missing = [f for f in range(w_start, w_end + 1) if f not in skel_cache]
             if missing:
-                if len(missing) > COLD_START_MISSING_THRESHOLD:
-                    key_frames = sorted(set(missing[::2]) | {missing[0], missing[-1]})
+                eff_stride = max(int(pose_stride), 2 if len(missing) > COLD_START_MISSING_THRESHOLD else 1)
+                if eff_stride > 1:
+                    key_frames = sorted(set(missing[::eff_stride]) | {missing[0], missing[-1]})
                 else:
                     key_frames = missing
 
@@ -229,13 +237,13 @@ def replay_video_e2e(
                     img = frame_ring.get(f)
                     if img is not None:
                         t2a = time.perf_counter()
-                        kpts, _, _ = stage2a.extract_actor_pose(img, imgsz=(384, 640))
+                        kpts, _, _ = stage2a.extract_actor_pose(img)
                         s2a_ms_list.append((time.perf_counter() - t2a) * 1000.0)
                         skel_cache[f] = kpts
                     else:
                         skel_cache[f] = np.zeros((17, 2), dtype=np.float32)
 
-                if len(missing) > COLD_START_MISSING_THRESHOLD:
+                if eff_stride > 1:
                     _interpolate_missing_skeletons(skel_cache, w_start, w_end, missing)
 
             dets = gate.detections_between(w_start, w_end)
@@ -653,7 +661,18 @@ def load_intervals_by_clip(path: str = INTERVALS_CSV) -> Dict[str, List[Dict[str
     return by_clip
 
 
-def run_benchmark(device: str, backend: str, out_path: str, arm_hits: int = 3, max_move: float = 6.0) -> None:
+def run_benchmark(
+    device: str,
+    backend: str,
+    out_path: str,
+    arm_hits: int = 3,
+    max_move: float = 6.0,
+    stage1_weights: Optional[str] = None,
+    stage2a_weights: Optional[str] = None,
+    pose_stride: int = 1,
+    stage1_conf: float = STAGE1_DEFAULT_CONF,
+    stage2_models: str = "relabel_v1",
+) -> None:
     manifest = load_manifest()
     by_clip = load_intervals_by_clip(INTERVALS_CSV)
 
@@ -663,9 +682,14 @@ def run_benchmark(device: str, backend: str, out_path: str, arm_hits: int = 3, m
         or e["clip_id"] == "2026-11-14__042_put_down_table_141355"
     ]
 
-    stage1 = Stage1WeaponDetector(conf_threshold=STAGE1_DEFAULT_CONF, device=device, imgsz=(384, 640), backend=backend)
-    stage2a = Stage2aPoseTracker(device=device, imgsz=(384, 640), backend=backend)
-    stage2b = Stage2bStaircaseEngine(device=torch.device(device), backend=backend)
+    stage1 = Stage1WeaponDetector(weights_path=stage1_weights, conf_threshold=stage1_conf, device=device, imgsz=(384, 640), backend=backend)
+    stage2a = Stage2aPoseTracker(weights_path=stage2a_weights, device=device, imgsz=(384, 640), backend=backend)
+    t1_k, t2_k, t3_k = STAGE2_MODEL_SETS[stage2_models]
+    stage2b = Stage2bStaircaseEngine(
+        tier1_key=t1_k, tier2_key=t2_k, tier3_key=t3_k,
+        device=torch.device(device), backend=backend,
+        blend=(stage2_models in ("relabel_v1", "gd2_v1", "gd2_v2", "gd2_story_v1", "gd2_story_v2", "sim3")),
+    )
 
     raw_takes: List[Dict[str, Any]] = []
     for idx, entry in enumerate(target_entries, 1):
@@ -679,7 +703,7 @@ def run_benchmark(device: str, backend: str, out_path: str, arm_hits: int = 3, m
         t0 = time.perf_counter()
         rec = replay_video_e2e(
             vpath, stage1, stage2a, stage2b, has_knife=has_knife,
-            offline_kpts=off_kpts, arm_hits=arm_hits, max_move=max_move,
+            offline_kpts=off_kpts, arm_hits=arm_hits, max_move=max_move, pose_stride=pose_stride,
         )
         dt = time.perf_counter() - t0
         events = by_clip.get(cid, [])
@@ -742,13 +766,16 @@ def run_benchmark(device: str, backend: str, out_path: str, arm_hits: int = 3, m
         "config": {
             "backend": backend,
             "device": device,
-            "stage1_conf": STAGE1_DEFAULT_CONF,
+            "stage1_conf": stage1_conf,
             "stage1_scan_fps": 3.0,
             "static_min_move": 0.15,
             "static_max_move": max_move,
             "arm_hits": arm_hits,
             "hand_max_dist": 0.5,
-            "stage2_models": "relabel_v1",
+            "stage2_models": stage2_models,
+            "stage1_weights": os.path.basename(stage1_weights) if stage1_weights else "default",
+            "stage2a_weights": os.path.basename(stage2a_weights) if stage2a_weights else "default",
+            "pose_stride": pose_stride,
             "window_len": W,
             "stride": STRIDE,
         },
@@ -768,9 +795,20 @@ if __name__ == "__main__":
     parser.add_argument("--out", default=os.path.join(REPO_DIR, "results", "e2e_benchmark", "e2e_relabel_v1_trt.json"))
     parser.add_argument("--arm-hits", type=int, default=3)
     parser.add_argument("--max-move", type=float, default=6.0)
+    parser.add_argument("--stage1-weights", default=None)
+    parser.add_argument("--stage2a-weights", default=None)
+    parser.add_argument("--pose-stride", type=int, default=1)
+    parser.add_argument("--stage1-conf", type=float, default=STAGE1_DEFAULT_CONF)
+    parser.add_argument("--stage2-models", choices=sorted(STAGE2_MODEL_SETS.keys()), default="relabel_v1")
     args = parser.parse_args()
 
     if args.selftest:
         run_selftest()
     else:
-        run_benchmark(args.device, args.backend, args.out, arm_hits=args.arm_hits, max_move=args.max_move)
+        run_benchmark(
+            args.device, args.backend, args.out,
+            arm_hits=args.arm_hits, max_move=args.max_move,
+            stage1_weights=args.stage1_weights, stage2a_weights=args.stage2a_weights,
+            pose_stride=args.pose_stride, stage1_conf=args.stage1_conf,
+            stage2_models=args.stage2_models,
+        )

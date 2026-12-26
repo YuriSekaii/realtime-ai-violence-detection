@@ -174,12 +174,108 @@ MODEL_REGISTRY = {
         "family": "gcn",
         "weights": "weights/stgcn_relabel_v1.pth",
         "ref": "weights/reference_data_stgcn_relabel_v1.pt"
+    },
+    # Retrained with Google Decision 2 (GD2) multi-metric black-box distillation (scripts/train_stage2_gd2.py)
+    "pc3d_tier3_gd2_v1": {
+        "name": "PoseConv3D Tier 3 (gd2_v1)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_tier3_gd2_v1.pth",
+        "ref": "weights/reference_data_poseconv3d_tier3_gd2_v1.pt"
+    },
+    "pc3d_dt3_gd2_v1": {
+        "name": "PoseConv3D Distilled Tier 3 (gd2_v1)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_dt3_gd2_v1.pth",
+        "ref": "weights/reference_data_poseconv3d_dt3_gd2_v1.pt"
+    },
+    "stgcn_gd2_v1": {
+        "name": "ST-GCN (gd2_v1)",
+        "family": "gcn",
+        "weights": "weights/stgcn_gd2_v1.pth",
+        "ref": "weights/reference_data_stgcn_gd2_v1.pt"
+    },
+    # Wave 4 GD2 v2 multi-metric distilled + joint multi-target readout (scripts/train_stage2_gd2.py)
+    "pc3d_tier3_gd2_v2": {
+        "name": "PoseConv3D Tier 3 (gd2_v2)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_tier3_gd2_v2.pth",
+        "ref": "weights/reference_data_poseconv3d_tier3_gd2_v2.pt"
+    },
+    "pc3d_dt3_gd2_v2": {
+        "name": "PoseConv3D Distilled Tier 3 (gd2_v2)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_dt3_gd2_v2.pth",
+        "ref": "weights/reference_data_poseconv3d_dt3_gd2_v2.pt"
+    },
+    "stgcn_gd2_v2": {
+        "name": "ST-GCN (gd2_v2)",
+        "family": "gcn",
+        "weights": "weights/stgcn_gd2_v2.pth",
+        "ref": "weights/reference_data_stgcn_gd2_v2.pt"
+    },
+    # Round 3 GD2 Story-Structured Distillation + 25-concept Temporal Story-CBN (scripts/train_stage2_story.py)
+    "pc3d_tier3_gd2_story_v1": {
+        "name": "PoseConv3D Tier 3 (gd2_story_v1)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_tier3_gd2_story_v1.pth",
+        "ref": "weights/reference_data_poseconv3d_tier3_gd2_story_v1.pt"
+    },
+    "pc3d_dt3_gd2_story_v1": {
+        "name": "PoseConv3D Distilled Tier 3 (gd2_story_v1)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_dt3_gd2_story_v1.pth",
+        "ref": "weights/reference_data_poseconv3d_dt3_gd2_story_v1.pt"
+    },
+    "stgcn_gd2_story_v1": {
+        "name": "ST-GCN (gd2_story_v1)",
+        "family": "gcn",
+        "weights": "weights/stgcn_gd2_story_v1.pth",
+        "ref": "weights/reference_data_stgcn_gd2_story_v1.pt"
+    },
+    # Round 3 GD2 Story-Structured Triplet + Temporal Story-CBN (S6, 0.9604 3-seed t14 AUC, lowest FA)
+    "pc3d_tier3_gd2_story_v2": {
+        "name": "PoseConv3D Tier 3 (gd2_story_v2)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_tier3_gd2_story_v2.pth",
+        "ref": "weights/reference_data_poseconv3d_tier3_gd2_story_v2.pt"
+    },
+    "pc3d_dt3_gd2_story_v2": {
+        "name": "PoseConv3D Distilled Tier 3 (gd2_story_v2)",
+        "family": "poseconv3d",
+        "base_channels": 12,
+        "feature_dim": 256,
+        "weights": "weights/poseconv3d_dt3_gd2_story_v2.pth",
+        "ref": "weights/reference_data_poseconv3d_dt3_gd2_story_v2.pt"
+    },
+    "stgcn_gd2_story_v2": {
+        "name": "ST-GCN (gd2_story_v2)",
+        "family": "gcn",
+        "weights": "weights/stgcn_gd2_story_v2.pth",
+        "ref": "weights/reference_data_stgcn_gd2_story_v2.pt"
     }
 }
 
 # Stage 2b cascade model sets: (tier 1, tier 2, tier 3)
 STAGE2_MODEL_SETS = {
     "relabel_v1": ("pc3d_tier3_relabel_v1", "pc3d_dt3_relabel_v1", "stgcn_relabel_v1"),
+    "gd2_v1": ("pc3d_tier3_gd2_v1", "pc3d_dt3_gd2_v1", "stgcn_gd2_v1"),
+    "gd2_v2": ("pc3d_tier3_gd2_v2", "pc3d_dt3_gd2_v2", "stgcn_gd2_v2"),
+    "gd2_story_v1": ("pc3d_tier3_gd2_story_v1", "pc3d_dt3_gd2_story_v1", "stgcn_gd2_story_v1"),
+    "gd2_story_v2": ("pc3d_tier3_gd2_story_v2", "pc3d_dt3_gd2_story_v2", "stgcn_gd2_story_v2"),
     "live": ("pc3d_tier3", "pc3d_dt3", "stgcn"),
     # retrained set: both PoseConv3D tiers are calibrated as pass-through (never discard or alarm), the ST-GCN alone decides
     "sim": ("pc3d_dt3_sim", "pc3d_tier3_sim", "stgcn_sim"),
@@ -254,6 +350,19 @@ def load_model_instance(model_key, device):
         "score_mode": ref.get("score_mode", "rmd"),
         "logit_mean": float(ref.get("logit_mean", 0.0)),
         "logit_std": float(ref.get("logit_std", 1.0)),
+        "rmd_mean": float(ref.get("rmd_mean", 0.0)),
+        "rmd_std": float(ref.get("rmd_std", 1.0)),
+        "hybrid_w_logit": float(ref.get("hybrid_w_logit", 0.5)),
+        "gd2_w": ref["gd2_w"].to(device) if "gd2_w" in ref else None,
+        "gd2_b": float(ref.get("gd2_b", 0.0)),
+        "gd2_mean": float(ref.get("gd2_mean", 0.0)),
+        "gd2_std": float(ref.get("gd2_std", 1.0)),
+        "tri_weights": tuple(float(x) for x in ref.get("tri_weights", (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0))),
+        "ema_alpha": float(ref.get("ema_alpha", 1.0)),
+        "story_cbn": {
+            k: (v.to(device).float().contiguous() if isinstance(v, torch.Tensor) else v)
+            for k, v in ref["story_cbn"].items()
+        } if "story_cbn" in ref and ref["story_cbn"] is not None else None,
         "requires_heatmap": fam == "poseconv3d"
     }
 

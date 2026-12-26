@@ -4,9 +4,9 @@ src/inference_production_pipeline.py
 Production End-to-End Real-Time Surveillance Pipeline (Version 6.20 - Decoupled Multi-UI & TensorRT).
 Modular Orchestrator integrating:
 1. Hybrid Hot-Ring + Async TurboJPEG Buffer (src/pipeline_buffer.py) -> 0.0 ms hot window access, ~188.5 MB RAM
-2. Stage 1 Handheld Weapon Detector (src/stage1_detector.py) -> Distilled YOLO26n FP16 (TensorRT NMS-Free, stage1_yolo26n_kd26x_fp16)
+2. Stage 1 Handheld Weapon Detector (src/stage1_detector.py) -> GD2 Story-Context YOLO26n FP16 (TensorRT NMS-Free, stage1_26n_story_v2_nogrip)
 3. Stage 2a Pose Tracker (src/stage2a_pose_tracker.py) -> Distilled YOLO26n-Pose FP16 TensorRT (yolo26n-pose_kd26x_fp16) + ByteTrack Actor Locking + Torso Normalization
-4. Stage 2b Action Engine (src/stage2b_staircase.py) -> `relabel_v1` 3-Model Output Blend TensorRT (PoseConv3D T3 + Distilled T3 + ST-GCN)
+4. Stage 2b Action Engine (src/stage2b_staircase.py) -> `gd2_story_v2` 3-Model Story-Structured Triplet + 25-Concept Temporal Story-CBN TensorRT (PoseConv3D T3 + Distilled T3 + ST-GCN)
 
 Architectural Upgrades (v6.20):
 - Decoupled Producer-Consumer Camera Ingestion Thread: `cap.read()` runs in a dedicated thread
@@ -196,7 +196,7 @@ class ProductionHierarchicalPipeline:
         static_min_move: float = 0.15,
         hand_gate: bool = True,
         hand_max_dist: float = 0.5,
-        stage2_models: str = "relabel_v1",
+        stage2_models: str = "gd2_story_v2",
     ):
         self.camera_res = camera_res.lower()
         self.aspect_ratio = aspect_ratio.lower()
@@ -277,8 +277,8 @@ class ProductionHierarchicalPipeline:
         # 4. Stage 2b Action Engine
         from models.ensemble_super import STAGE2_MODEL_SETS
         t1_key, t2_key, t3_key = STAGE2_MODEL_SETS[stage2_models]
-        # relabel_v1 and sim3 average all 3 tier scores (bounds outside 0-1 stop early exits); live/sim use staircase gating
-        if stage2_models in ("relabel_v1", "sim3"):
+        # relabel_v1, gd2_v1 and sim3 average all 3 tier scores (bounds outside 0-1 stop early exits); live/sim use staircase gating
+        if stage2_models in ("relabel_v1", "gd2_v1", "gd2_v2", "gd2_story_v1", "gd2_story_v2", "sim3"):
             blend_args = dict(blend=True, p_low1=-1.0, p_high1=2.0, p_low2=-1.0, p_high2=2.0, tau3=0.5)
         else:
             blend_args = dict(blend=False, p_low1=0.20, p_high1=0.99, p_low2=0.35, p_high2=0.95, tau3=0.55)
@@ -404,9 +404,7 @@ class ProductionHierarchicalPipeline:
         """
         dummy = np.zeros((max(h, 32), max(w, 32), 3), dtype=np.uint8)
         try:
-            for _ in range(runs):
-                self.stage2a_tracker.pose_model.predict(dummy, imgsz=self.rect_imgsz, verbose=False,
-                                                        device=self.stage2a_tracker.device)
+            self.stage2a_tracker.warmup(dummy, runs=runs)
         except Exception as e:
             print(f"[STAGE 2a] Pose warm-up skipped: {e}")
 
@@ -510,6 +508,8 @@ class ProductionHierarchicalPipeline:
                 self.last_resolved_tier = None
                 if was_active:
                     self.stage2a_tracker.reset_tracking()
+                    if hasattr(self.stage2b_engine, "reset_temporal_state"):
+                        self.stage2b_engine.reset_temporal_state()
                     was_active = False
 
                 latest_idx = self.buffer.get_latest_index()
@@ -1337,8 +1337,10 @@ if __name__ == "__main__":
                         help="Analyze clips even when the weapon is not near the actor's hand (gate on by default)")
     parser.add_argument("--hand-max-dist", type=float, default=0.5,
                         help="Max wrist-to-weapon-box distance in torso lengths for the weapon to count as held (default: 0.5)")
-    parser.add_argument("--stage2-models", choices=["relabel_v1", "live", "sim", "sim3"], default="relabel_v1",
-                        help="Stage 2b weights: 'relabel_v1' (default 3-model output blend), 'live' (original), 'sim' (simulated) or 'sim3' (3-ST-GCN blend)")
+    parser.add_argument("--stage1-weights", type=str, default=None,
+                        help="Optional path to Stage 1 TensorRT .engine (or PyTorch .pt with --backend pytorch); defaults to stage1_26n_story_v2_nogrip")
+    parser.add_argument("--stage2-models", choices=["gd2_story_v2", "gd2_story_v1", "gd2_v2", "gd2_v1", "relabel_v1", "live", "sim", "sim3"], default="gd2_story_v2",
+                        help="Stage 2b weights: 'gd2_story_v2' (default Story-Triplet + Temporal Story-CBN), 'gd2_story_v1' (quad Story-CBN), 'gd2_v2', 'gd2_v1', 'relabel_v1', 'live', 'sim', or 'sim3'")
     parser.add_argument("--debug", action="store_true",
                         help="Run Stage 1/2 workers through src/debug_stage2_tracer.py (action log + analyzed-frame dumps in results/debug_stage2/)")
 
@@ -1351,6 +1353,7 @@ if __name__ == "__main__":
         from src.debug_stage2_tracer import DebugHierarchicalPipeline as pipeline_cls
 
     pipeline = pipeline_cls(
+        weapon_weights=args.stage1_weights,
         conf_threshold=args.conf,
         jpeg_quality=args.quality,
         device=args.device,
