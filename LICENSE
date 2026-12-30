@@ -1,21 +1,32 @@
-All Rights Reserved (Evaluation and Review Only)
+All Rights Reserved — Evaluation & Personal Non-Commercial Use Only (No AI Training)
 
-Copyright (c) 2026 Doan Phu Nguyen
+Copyright (c) 2026 Doan Phu Nguyen (YuriSekaii)
 
 Permission is granted solely to view, download, and run this source code and
-documentation for personal evaluation, academic review, or employment
-assessment.
+documentation for personal, non-commercial evaluation, academic review, or
+employment/portfolio assessment.
 
 Without the prior written permission of the copyright holder, you may NOT:
 - copy, modify, or create derivative works from this repository for
   redistribution or publication;
 - use any part of this code, architecture diagrams, or benchmark materials
   in another software product, commercial service, or academic publication;
-- sublicense, sell, or redistribute the source code or documentation.
+- sublicense, sell, or redistribute the source code or documentation;
+- scrape, perform text and data mining (TDM), build datasets from, or use any
+  part of this repository (code, documentation, diagrams, benchmarks, weights,
+  or outputs) to train, fine-tune, evaluate, or improve any artificial
+  intelligence, machine learning, or generative model. The copyright holder
+  expressly reserves all rights and opts out of text and data mining
+  exceptions, including under EU Directive 2019/790 Article 4(3) and
+  equivalent laws.
 
-This restriction applies while the accompanying research manuscript is in
-preparation and under preprint/publication review. For collaboration,
-citation, or licensing inquiries, please contact the author.
+This restriction also applies while the accompanying research manuscript is in
+preparation and under preprint/publication review.
+
+Permission Requests:
+For collaboration, citation, or licensing inquiries (including commercial use,
+redistribution, or AI/ML licensing), contact the author by email at
+sekaiiyuri@gmail.com. Permission may be granted or denied at the author's sole discretion.
 
 THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
